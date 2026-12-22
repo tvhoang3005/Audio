@@ -16,6 +16,13 @@
     float: right;
 }
 
+// Room for the taller player.
+@media screen and (max-width: 1120px) {
+    .homepage {
+        padding-bottom: 50px;
+    }
+}
+
 @media screen and (max-width: 798px) {
     .homepage {
         flex-direction: column;

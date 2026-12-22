@@ -47,7 +47,6 @@ img.player-icon {
 
 .player {
     height: 70px;
-    min-width: 1120px;
     position: fixed;
     z-index: 300;
     border-top: 1px solid #e3e3e3;
@@ -245,9 +244,8 @@ button.sc-ir {
     background: none;
 }
 
-@media screen and (max-width: 798px) {
+@media screen and (max-width: 1120px) {
     .player {
-        min-width: 0;
         height: auto;
         flex-wrap: wrap;
         padding: 6px 12px;

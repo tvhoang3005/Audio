@@ -175,3 +175,16 @@ a {
         transform: translateX(100%);
     }
 }
+
+@media screen and (max-width: 1120px) {
+    .queue {
+        bottom: 109px;
+    }
+}
+
+@media screen and (max-width: 798px) {
+    .queue {
+        right: 16px;
+        width: calc(100% - 32px);
+    }
+}

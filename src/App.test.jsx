@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import App from './App';
@@ -76,6 +76,46 @@ describe('App', () => {
 
         await waitFor(() => expect(sources.at(-1)).toBe('/demo/audio/2tA704YZh.mp3'));
         play.mockRestore();
+    });
+
+    it('says that the sound is demo audio', () => {
+        renderWithProviders(<App />);
+
+        expect(screen.getByText('Demo audio')).toBeInTheDocument();
+    });
+
+    it('steps through the queue and then the rest of the track list', async () => {
+        const user = userEvent.setup();
+        const { container, store } = renderWithProviders(<App />);
+        const { tracks } = store.getState().track;
+        const expectSong = ({ title }) =>
+            waitFor(() => expect(store.getState().song.data.title).toBe(title));
+
+        await user.click(container.querySelector('.track-item .lazyload-icon'));
+        await expectSong(tracks[0]);
+        await user.click(screen.getByRole('button', { name: 'Next' }));
+        await expectSong(tracks[1]);
+        await user.click(screen.getByRole('button', { name: 'Next' }));
+        await expectSong(tracks[2]);
+        await user.click(screen.getByRole('button', { name: 'Previous' }));
+        await expectSong(tracks[1]);
+    });
+
+    it('ignores a pause event that arrives after playback has resumed', async () => {
+        const user = userEvent.setup();
+        const { container, store } = renderWithProviders(<App />);
+        const audio = container.querySelector('audio');
+
+        await user.click(container.querySelector('.track-item .lazyload-icon'));
+        await waitFor(() => expect(store.getState().song.isPlaying).toBe(true));
+
+        Object.defineProperty(audio, 'paused', { value: false, configurable: true });
+        fireEvent.pause(audio);
+        expect(store.getState().song.isPlaying).toBe(true);
+
+        Object.defineProperty(audio, 'paused', { value: true });
+        fireEvent.pause(audio);
+        expect(store.getState().song.isPlaying).toBe(false);
     });
 
     it('opens the mobile menu from the burger button', async () => {

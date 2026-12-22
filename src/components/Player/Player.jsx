@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { API_URL, asset } from '../../config';
 import { toggleQueue } from '../../store/queueSlice';
 import { fetchSong, paused, played, togglePlay } from '../../store/songSlice';
+import { selectTracks } from '../../store/trackSlice';
 import { changeAlias } from '../../utils/func';
 import LinkArtist from '../LinkArtist/LinkArtist';
 import PlayerLoad from './PlayerLoad';
@@ -20,6 +21,7 @@ const Player = () => {
     const dispatch = useDispatch();
     const { data: songData, isFetching, isPlaying } = useSelector((state) => state.song);
     const queue = useSelector((state) => state.queue.queue);
+    const tracks = useSelector(selectTracks);
 
     const audioRef = useRef(null);
     const [progress, setProgress] = useState(0);
@@ -65,9 +67,14 @@ const Player = () => {
     };
 
     const changeSong = (step) => {
-        const index = queue.findIndex((song) => song.id === songData.id);
-        if (index === -1) return;
-        const next = queue[(index + step + queue.length) % queue.length];
+        // The queue plays first, then the rest of the track list.
+        const queued = new Set(queue.map((song) => song.id));
+        const playlist = [...queue, ...tracks.filter((song) => !queued.has(song.id))];
+        const index = playlist.findIndex((song) => song.id === songData.id);
+        const next =
+            index === -1
+                ? playlist.at(step > 0 ? 0 : -1)
+                : playlist[(index + step + playlist.length) % playlist.length];
         dispatch(fetchSong(next.id));
     };
 
@@ -78,8 +85,9 @@ const Player = () => {
                 autoPlay
                 src={songData.source}
                 crossOrigin="anonymous"
-                onPlay={() => dispatch(played())}
-                onPause={() => dispatch(paused())}
+                // These events arrive late: ignore one that no longer matches the element.
+                onPlay={() => !audioRef.current.paused && dispatch(played())}
+                onPause={() => audioRef.current.paused && dispatch(paused())}
                 onEnded={() => dispatch(paused())}
                 onTimeUpdate={handleTimeUpdate}
                 onDurationChange={() => setDuration(audioRef.current.duration || 0)}

@@ -10,5 +10,7 @@ export default defineConfig({
         environment: 'jsdom',
         setupFiles: ['./src/test/setup.js'],
         css: false,
+        // A local .env must not switch the tests to a real API.
+        env: { VITE_API_URL: '' },
     },
 });
