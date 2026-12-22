@@ -8,7 +8,7 @@ Audiora is a music-streaming web app built with React. You can browse trending t
 
 - **Home page**: a trending track list with a genre picker, plus a chart panel with Top 10, K-Pop and V-Pop tabs
 - **Persistent player**: play/pause, previous/next, a seek bar, and elapsed and total time
-- **"Next up" queue**: songs join the queue as you play them or add them from a song's menu. You can remove one song or clear the whole queue.
+- **"Next up" queue**: songs join the queue as you play them or add them from a song's menu. You can remove one song or clear the whole queue. Next and Previous follow the queue, then continue through the track list.
 - **Song menus**: each song has "Add to next up", "Add to playlist" and "Share" actions
 - **Song pages**: a detail page for each song with its artwork and artist links
 - **Sign-in**: a login page and a protected "My Music" page. The session survives a page reload.

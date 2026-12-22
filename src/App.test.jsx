@@ -1,8 +1,9 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { DEMO_ACCOUNT } from './store/authSlice';
+import { addSongToQueue } from './store/queueSlice';
 import { renderWithProviders } from './test/renderWithProviders';
 
 describe('App', () => {
@@ -84,21 +85,50 @@ describe('App', () => {
         expect(screen.getByText('Demo audio')).toBeInTheDocument();
     });
 
-    it('steps through the queue and then the rest of the track list', async () => {
-        const user = userEvent.setup();
-        const { container, store } = renderWithProviders(<App />);
-        const { tracks } = store.getState().track;
-        const expectSong = ({ title }) =>
-            waitFor(() => expect(store.getState().song.data.title).toBe(title));
+    describe('Next and Previous', () => {
+        const setup = () => {
+            const user = userEvent.setup();
+            const { container, store } = renderWithProviders(<App />);
+            const { tracks } = store.getState().track;
+            const expectSong = (song) =>
+                waitFor(() => expect(store.getState().song.data.id).toBe(song.id));
+            return {
+                store,
+                tracks,
+                play: async (index) => {
+                    await user.click(
+                        container.querySelectorAll('.track-item .lazyload-icon')[index],
+                    );
+                    await expectSong(tracks[index]);
+                },
+                press: async (name, song) => {
+                    await user.click(screen.getByRole('button', { name }));
+                    await expectSong(song);
+                },
+            };
+        };
 
-        await user.click(container.querySelector('.track-item .lazyload-icon'));
-        await expectSong(tracks[0]);
-        await user.click(screen.getByRole('button', { name: 'Next' }));
-        await expectSong(tracks[1]);
-        await user.click(screen.getByRole('button', { name: 'Next' }));
-        await expectSong(tracks[2]);
-        await user.click(screen.getByRole('button', { name: 'Previous' }));
-        await expectSong(tracks[1]);
+        it('move through the track list without changing the queue', async () => {
+            const { store, tracks, play, press } = setup();
+
+            await play(0);
+            await press('Previous', tracks.at(-1));
+            await press('Previous', tracks.at(-2));
+            await press('Next', tracks.at(-1));
+            await press('Next', tracks[0]);
+            await press('Next', tracks[1]);
+
+            expect(store.getState().queue.queue.map((song) => song.id)).toEqual([tracks[0].id]);
+        });
+
+        it('play queued songs first', async () => {
+            const { store, tracks, play, press } = setup();
+
+            await play(0);
+            act(() => store.dispatch(addSongToQueue(tracks[6])));
+            await press('Next', tracks[6]);
+            await press('Next', tracks[7]);
+        });
     });
 
     it('ignores a pause event that arrives after playback has resumed', async () => {

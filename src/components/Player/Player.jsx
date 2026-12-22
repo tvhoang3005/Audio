@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router';
 import { API_URL, asset } from '../../config';
 import { toggleQueue } from '../../store/queueSlice';
-import { fetchSong, paused, played, togglePlay } from '../../store/songSlice';
+import { paused, played, stepToSong, togglePlay } from '../../store/songSlice';
 import { selectTracks } from '../../store/trackSlice';
 import { changeAlias } from '../../utils/func';
 import LinkArtist from '../LinkArtist/LinkArtist';
@@ -66,16 +66,14 @@ const Player = () => {
         dispatch(played());
     };
 
+    // Follows the queue, then continues through the track list.
     const changeSong = (step) => {
-        // The queue plays first, then the rest of the track list.
-        const queued = new Set(queue.map((song) => song.id));
-        const playlist = [...queue, ...tracks.filter((song) => !queued.has(song.id))];
-        const index = playlist.findIndex((song) => song.id === songData.id);
-        const next =
-            index === -1
-                ? playlist.at(step > 0 ? 0 : -1)
-                : playlist[(index + step + playlist.length) % playlist.length];
-        dispatch(fetchSong(next.id));
+        const neighbour = (list) => {
+            const index = list.findIndex((song) => song.id === songData.id);
+            return index === -1 ? undefined : list[index + step];
+        };
+        const next = neighbour(queue) ?? neighbour(tracks) ?? tracks.at(step > 0 ? 0 : -1);
+        dispatch(stepToSong(next.id));
     };
 
     return (
