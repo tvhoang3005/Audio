@@ -1,9 +1,17 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { API_URL } from '../config';
+import { songs } from '../data/songs';
 import api from '../utils/api';
 
 export const fetchSong = createAsyncThunk('song/fetch', async (id) => {
-    const { data } = await api.get(`song/${id}`);
-    return data;
+    if (API_URL) {
+        const { data } = await api.get(`song/${id}`);
+        return data;
+    }
+
+    const song = songs.find((item) => item.id === id);
+    if (!song) throw new Error(`Unknown song: ${id}`);
+    return song;
 });
 
 /** Fetches a song unless it is already the one loaded in the player. */

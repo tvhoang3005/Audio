@@ -1,12 +1,14 @@
 # Audiora
 
+**[Live demo](https://audiora-demo.vercel.app)**
+
 Audiora is a music-streaming web app built with React. You can browse trending tracks and charts, build a play queue, and listen through a player that stays docked at the bottom of every page.
 
 ## Features
 
 - **Home page**: a trending track list with a genre picker, plus a chart panel with Top 10, K-Pop and V-Pop tabs
 - **Persistent player**: play/pause, previous/next, a seek bar, and elapsed and total time
-- **"Next up" queue**: songs join the queue as you play them or add them from a song's menu. You can remove one song or clear the whole queue.
+- **"Next up" queue**: songs join the queue as you play them or add them from a song's menu. You can remove one song or clear the whole queue. Next plays the songs you added first, then continues through the track list.
 - **Song menus**: each song has "Add to next up", "Add to playlist" and "Share" actions
 - **Song pages**: a detail page for each song with its artwork and artist links
 - **Sign-in**: a login page and a protected "My Music" page. The session survives a page reload.
@@ -42,7 +44,9 @@ There's no auth backend, so only this account can sign in:
 
 ### Song API
 
-The track list and charts ship with the app as static demo data. Playing a song is different: the app requests `GET {VITE_API_URL}/song/:id` and expects a response like this:
+Without any setup, the app plays the demo songs it ships with. Their covers and melodies in `public/demo/` are generated: they are not the original recordings or artwork.
+
+To use your own API, copy `.env.example` to `.env` and set `VITE_API_URL`. The app then requests `GET {VITE_API_URL}/song/:id` and expects a response like this:
 
 ```json
 {
@@ -54,7 +58,7 @@ The track list and charts ship with the app as static demo data. Playing a song 
 }
 ```
 
-Any [json-server](https://github.com/typicode/json-server)-compatible backend works, and `mock/db.json` has an empty database to start from. The default API URL is `http://localhost:3004`. To use a different one, copy `.env.example` to `.env` and set `VITE_API_URL`.
+Any [json-server](https://github.com/typicode/json-server)-compatible backend works, and `mock/db.json` has an empty database to start from.
 
 ## Scripts
 
@@ -76,6 +80,7 @@ src/
 ├── main.jsx          # App entry: Redux store and router setup
 ├── App.jsx           # Layout and routes
 ├── config.js         # API URL and asset paths
+├── data/             # Demo songs
 ├── store/            # Redux Toolkit slices (auth, song, queue, chart, track, ui)
 ├── components/       # UI components, each with its own styles
 │   └── Pages/        # Route-level pages

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router';
-import { asset } from '../../config';
+import { API_URL, asset } from '../../config';
 import { toggleQueue } from '../../store/queueSlice';
 import { fetchSong, paused, played, togglePlay } from '../../store/songSlice';
+import { selectTracks } from '../../store/trackSlice';
 import { changeAlias } from '../../utils/func';
 import LinkArtist from '../LinkArtist/LinkArtist';
 import PlayerLoad from './PlayerLoad';
@@ -20,6 +21,7 @@ const Player = () => {
     const dispatch = useDispatch();
     const { data: songData, isFetching, isPlaying } = useSelector((state) => state.song);
     const queue = useSelector((state) => state.queue.queue);
+    const tracks = useSelector(selectTracks);
 
     const audioRef = useRef(null);
     const [progress, setProgress] = useState(0);
@@ -27,7 +29,8 @@ const Player = () => {
     const [currentTime, setCurrentTime] = useState(0);
     const [duration, setDuration] = useState(0);
 
-    // Keep the <audio> element in sync with the play/pause state in the store.
+    // Keep the <audio> element in sync with the store. A new source needs its own play() call,
+    // because phones do not honour autoPlay for sound.
     useEffect(() => {
         const audio = audioRef.current;
         if (isPlaying && audio.paused) {
@@ -38,7 +41,7 @@ const Player = () => {
         } else if (!isPlaying && !audio.paused) {
             audio.pause();
         }
-    }, [isPlaying, dispatch]);
+    }, [isPlaying, songData.source, dispatch]);
 
     const handleTimeUpdate = () => {
         const audio = audioRef.current;
@@ -63,10 +66,12 @@ const Player = () => {
         dispatch(played());
     };
 
+    // Next plays the songs added to "Next up", then both buttons follow the track list.
     const changeSong = (step) => {
-        const index = queue.findIndex((song) => song.id === songData.id);
-        if (index === -1) return;
-        const next = queue[(index + step + queue.length) % queue.length];
+        const upNext = step > 0 && queue.find((song) => song.isUpNext);
+        const index = tracks.findIndex((song) => song.id === songData.id);
+        const neighbour = index === -1 ? undefined : tracks[index + step];
+        const next = upNext || neighbour || tracks.at(step > 0 ? 0 : -1);
         dispatch(fetchSong(next.id));
     };
 
@@ -77,8 +82,9 @@ const Player = () => {
                 autoPlay
                 src={songData.source}
                 crossOrigin="anonymous"
-                onPlay={() => dispatch(played())}
-                onPause={() => dispatch(paused())}
+                // These events arrive late: ignore one that no longer matches the element.
+                onPlay={() => !audioRef.current.paused && dispatch(played())}
+                onPause={() => audioRef.current.paused && dispatch(paused())}
                 onEnded={() => dispatch(paused())}
                 onTimeUpdate={handleTimeUpdate}
                 onDurationChange={() => setDuration(audioRef.current.duration || 0)}
@@ -136,6 +142,11 @@ const Player = () => {
                 />
                 <span>{duration > 0 ? formatTime(duration) : '0:00'}</span>
             </div>
+            {!API_URL && (
+                <span className="player-demo" title="Generated melodies, not the original songs">
+                    Demo audio
+                </span>
+            )}
             <div className="player-other">
                 <button className="sc-ir player-btn" title="Loop">
                     <i className="ion-loop"></i>

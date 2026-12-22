@@ -15,9 +15,10 @@ const Chart = () => {
             <div className="featured-image">
                 <div
                     className="bgImageContainer"
-                    style={{ backgroundImage: `url(${songs[0].thumbnail})` }}
+                    style={songs[0] && { backgroundImage: `url(${songs[0].thumbnail})` }}
                 ></div>
             </div>
+            {songs.length === 0 && <p className="chart-empty">No songs in this chart yet</p>}
             <ul className="chart-list">
                 {songs.map((song, index) => {
                     const Item = index === 0 ? ChartFirstItem : ChartItem;

@@ -20,7 +20,11 @@ const queueSlice = createSlice({
             state.isOpen = !state.isOpen;
         },
         addSongToQueue(state, action) {
-            addIfMissing(state, action.payload);
+            // Next plays these songs first. Songs that joined by being played are only listed.
+            const existing = state.queue.find((song) => song.id === action.payload.id);
+            if (existing?.isUpNext) return;
+            state.queue = state.queue.filter((song) => song.id !== action.payload.id);
+            state.queue.push({ ...action.payload, isUpNext: true });
         },
         clearQueue(state) {
             state.queue = [];
@@ -34,6 +38,7 @@ const queueSlice = createSlice({
         builder.addCase(fetchSong.fulfilled, (state, action) => {
             const { title, artists, thumbnail } = action.payload;
             addIfMissing(state, { id: action.meta.arg, title, artists, thumbnail });
+            delete state.queue.find((song) => song.id === action.meta.arg).isUpNext;
         });
     },
 });
