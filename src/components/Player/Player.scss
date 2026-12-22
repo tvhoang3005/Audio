@@ -61,6 +61,7 @@ img.player-icon {
     img.player-song-thumbnail {
         height: 90%;
         width: 3.5%;
+        object-fit: cover;
         display: block;
         float: left;
     }
@@ -175,6 +176,13 @@ img.player-icon {
         }
     }
 
+    .player-demo {
+        padding-left: 12px;
+        font-size: 12px;
+        color: #5f6b6d;
+        white-space: nowrap;
+    }
+
     .player-other {
         width: 10%;
         float: left;
@@ -235,4 +243,56 @@ button.sc-ir {
     transition: opacity 0.4s ease 0s;
     border: none;
     background: none;
+}
+
+@media screen and (max-width: 798px) {
+    .player {
+        min-width: 0;
+        height: auto;
+        flex-wrap: wrap;
+        padding: 6px 12px;
+
+        img.player-song-thumbnail {
+            width: 44px;
+            height: 44px;
+        }
+
+        .player-info {
+            flex: 1;
+            width: auto;
+            min-width: 0;
+            padding: 0 10px;
+        }
+
+        .player-btns,
+        .player-other {
+            width: auto;
+            padding-left: 0;
+        }
+
+        .player-btns .player-btn {
+            width: 44px;
+            height: 44px;
+        }
+
+        .player-other .player-btn:first-child {
+            display: none;
+        }
+
+        .player-other button:last-child {
+            margin-left: 0;
+        }
+
+        .player-seek {
+            order: 1;
+            flex: 1;
+            width: auto;
+            height: 28px;
+            padding-left: 0;
+        }
+
+        .player-demo {
+            order: 1;
+        }
+    }
 }

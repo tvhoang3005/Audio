@@ -44,11 +44,21 @@ a {
         height: 140px;
 
         .bgImageContainer {
-            background-image: url('https://loremflickr.com/320/240?random=1');
+            background-image: linear-gradient(to right, #02b3e4 0%, #02ccba 100%);
             background-size: cover;
             width: 100%;
             height: 100%;
             background-position: center;
+        }
+    }
+
+    .chart-empty {
+        padding: 20px;
+        text-align: center;
+        color: #5f6b6d;
+
+        + .chart-list {
+            margin-top: 0;
         }
     }
 

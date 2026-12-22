@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router';
-import { asset } from '../../config';
+import { API_URL, asset } from '../../config';
 import { toggleQueue } from '../../store/queueSlice';
 import { fetchSong, paused, played, togglePlay } from '../../store/songSlice';
 import { changeAlias } from '../../utils/func';
@@ -27,7 +27,8 @@ const Player = () => {
     const [currentTime, setCurrentTime] = useState(0);
     const [duration, setDuration] = useState(0);
 
-    // Keep the <audio> element in sync with the play/pause state in the store.
+    // Keep the <audio> element in sync with the store. A new source needs its own play() call,
+    // because phones do not honour autoPlay for sound.
     useEffect(() => {
         const audio = audioRef.current;
         if (isPlaying && audio.paused) {
@@ -38,7 +39,7 @@ const Player = () => {
         } else if (!isPlaying && !audio.paused) {
             audio.pause();
         }
-    }, [isPlaying, dispatch]);
+    }, [isPlaying, songData.source, dispatch]);
 
     const handleTimeUpdate = () => {
         const audio = audioRef.current;
@@ -136,6 +137,11 @@ const Player = () => {
                 />
                 <span>{duration > 0 ? formatTime(duration) : '0:00'}</span>
             </div>
+            {!API_URL && (
+                <span className="player-demo" title="Generated melodies, not the original songs">
+                    Demo audio
+                </span>
+            )}
             <div className="player-other">
                 <button className="sc-ir player-btn" title="Loop">
                     <i className="ion-loop"></i>

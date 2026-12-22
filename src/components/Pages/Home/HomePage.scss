@@ -15,3 +15,23 @@
     width: 35%;
     float: right;
 }
+
+@media screen and (max-width: 798px) {
+    .homepage {
+        flex-direction: column;
+        padding: 0 16px 110px;
+    }
+
+    .track-wrapper,
+    .chart-wrapper {
+        width: 100%;
+    }
+
+    .track-list {
+        padding-bottom: 0;
+    }
+
+    .track-item .dropdown-box {
+        right: 0;
+    }
+}

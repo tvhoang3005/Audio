@@ -1,6 +1,6 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { DEMO_ACCOUNT } from './store/authSlice';
 import { renderWithProviders } from './test/renderWithProviders';
@@ -10,7 +10,7 @@ describe('App', () => {
         renderWithProviders(<App />);
 
         expect(screen.getByRole('heading', { name: 'Audiora' })).toBeInTheDocument();
-        expect(screen.getAllByText('Bánh Mì không').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('Bánh Mì Không').length).toBeGreaterThan(0);
         expect(screen.getByRole('button', { name: 'Top 10 Billboard' })).toHaveClass('active');
     });
 
@@ -43,6 +43,7 @@ describe('App', () => {
 
         expect(screen.getByRole('button', { name: 'K-Pop Chart' })).toHaveClass('active');
         expect(screen.getByRole('button', { name: 'Top 10 Billboard' })).not.toHaveClass('active');
+        expect(screen.getByText('No songs in this chart yet')).toBeInTheDocument();
     });
 
     it('opens and closes a song dropdown and adds the song to the queue', async () => {
@@ -60,6 +61,21 @@ describe('App', () => {
         await user.click(screen.getByText('Add to next up'));
         expect(store.getState().queue.queue).toHaveLength(1);
         expect(screen.queryByText('Add to next up')).not.toBeInTheDocument();
+    });
+
+    it('starts the audio once the chosen song has a source', async () => {
+        const user = userEvent.setup();
+        const sources = [];
+        const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function () {
+            sources.push(this.getAttribute('src'));
+            return Promise.resolve();
+        });
+        const { container } = renderWithProviders(<App />);
+
+        await user.click(container.querySelector('.track-item .lazyload-icon'));
+
+        await waitFor(() => expect(sources.at(-1)).toBe('/demo/audio/2tA704YZh.mp3'));
+        play.mockRestore();
     });
 
     it('opens the mobile menu from the burger button', async () => {

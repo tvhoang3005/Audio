@@ -102,11 +102,9 @@ header {
 }
 
 @media screen and (max-width: 798px) {
-    body {
-        overflow: hidden;
-    }
-
     header {
+        // The closed menu waits off-screen; without this it widens the page.
+        overflow-x: clip;
         height: 13vh;
         padding-left: 0;
         padding-right: 0;
@@ -123,6 +121,10 @@ header {
             top: 50%;
             left: 50%;
             transform: translateX(-50%) translateY(-50%);
+            width: 60%;
+            .search-input {
+                width: 100%;
+            }
         }
         .nav-links {
             width: 30%;
@@ -148,7 +150,7 @@ header {
 
         .burger {
             display: block;
-            margin: 0 2vh;
+            margin: 0 2vh 0 auto;
         }
         .burger-toggle {
             transition: all 0.3s ease 0s;

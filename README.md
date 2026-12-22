@@ -42,7 +42,9 @@ There's no auth backend, so only this account can sign in:
 
 ### Song API
 
-The track list and charts ship with the app as static demo data. Playing a song is different: the app requests `GET {VITE_API_URL}/song/:id` and expects a response like this:
+Without any setup, the app plays the demo songs it ships with. Their covers and melodies in `public/demo/` are generated: they are not the original recordings or artwork.
+
+To use your own API, copy `.env.example` to `.env` and set `VITE_API_URL`. The app then requests `GET {VITE_API_URL}/song/:id` and expects a response like this:
 
 ```json
 {
@@ -54,7 +56,7 @@ The track list and charts ship with the app as static demo data. Playing a song 
 }
 ```
 
-Any [json-server](https://github.com/typicode/json-server)-compatible backend works, and `mock/db.json` has an empty database to start from. The default API URL is `http://localhost:3004`. To use a different one, copy `.env.example` to `.env` and set `VITE_API_URL`.
+Any [json-server](https://github.com/typicode/json-server)-compatible backend works, and `mock/db.json` has an empty database to start from.
 
 ## Scripts
 
@@ -76,6 +78,7 @@ src/
 ├── main.jsx          # App entry: Redux store and router setup
 ├── App.jsx           # Layout and routes
 ├── config.js         # API URL and asset paths
+├── data/             # Demo songs
 ├── store/            # Redux Toolkit slices (auth, song, queue, chart, track, ui)
 ├── components/       # UI components, each with its own styles
 │   └── Pages/        # Route-level pages
