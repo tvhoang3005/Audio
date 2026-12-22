@@ -96,9 +96,8 @@ describe('App', () => {
                 store,
                 tracks,
                 play: async (index) => {
-                    await user.click(
-                        container.querySelectorAll('.track-item .lazyload-icon')[index],
-                    );
+                    const row = container.querySelectorAll('.track-item')[index];
+                    await user.click(row.querySelector('.lazyload-icon'));
                     await expectSong(tracks[index]);
                 },
                 press: async (name, song) => {
@@ -108,26 +107,32 @@ describe('App', () => {
             };
         };
 
-        it('move through the track list without changing the queue', async () => {
-            const { store, tracks, play, press } = setup();
+        it('follow the track list, whatever was played before', async () => {
+            const { tracks, play, press } = setup();
 
             await play(0);
             await press('Previous', tracks.at(-1));
             await press('Previous', tracks.at(-2));
             await press('Next', tracks.at(-1));
             await press('Next', tracks[0]);
-            await press('Next', tracks[1]);
 
-            expect(store.getState().queue.queue.map((song) => song.id)).toEqual([tracks[0].id]);
+            await play(4);
+            await play(2);
+            await press('Next', tracks[3]);
+            await press('Next', tracks[4]);
+            await press('Next', tracks[5]);
         });
 
-        it('play queued songs first', async () => {
+        it('play the songs added to "Next up" first, once each', async () => {
             const { store, tracks, play, press } = setup();
 
             await play(0);
-            act(() => store.dispatch(addSongToQueue(tracks[6])));
-            await press('Next', tracks[6]);
-            await press('Next', tracks[7]);
+            await press('Next', tracks[1]);
+            act(() => store.dispatch(addSongToQueue(tracks[8])));
+            act(() => store.dispatch(addSongToQueue(tracks[0])));
+            await press('Next', tracks[8]);
+            await press('Next', tracks[0]);
+            await press('Next', tracks[1]);
         });
     });
 
