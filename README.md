@@ -1,5 +1,7 @@
 # Audiora
 
+**[Live demo](https://audiora-demo.vercel.app)**
+
 Audiora is a music-streaming web app built with React. You can browse trending tracks and charts, build a play queue, and listen through a player that stays docked at the bottom of every page.
 
 ## Features
